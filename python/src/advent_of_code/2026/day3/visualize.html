@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotated squares hints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #fbfaf7; --panel: #ffffff; --code-bg: #f3f1ec; --note-bg: #f3efe6;
+  --ink: #1b1b1b; --text: #262626; --text-2: #4a4a4a; --muted: #6b6b6b;
+  --rule: #e6e2d9; --line: #d9d5cc;
+  --accent: #c2410c; --on-accent: #ffffff; --accent-soft: rgba(194,65,12,.12);
+  --blue: #1d4ed8; --green: #15803d;
+  --tree: #4a4a4a;
+  --font-sans: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #181715; --panel: #1e1c1a; --code-bg: #211f1c; --note-bg: #23201c;
+    --ink: #ece8e1; --text: #ddd8cf; --text-2: #b3ada3; --muted: #9a948a;
+    --rule: #2c2925; --line: #3a3631;
+    --accent: #f0794a; --on-accent: #1a0f08; --accent-soft: rgba(240,121,74,.16);
+    --blue: #8fb0ff; --green: #6fcf97; --tree: #b3ada3;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #181715; --panel: #1e1c1a; --code-bg: #211f1c; --note-bg: #23201c;
+  --ink: #ece8e1; --text: #ddd8cf; --text-2: #b3ada3; --muted: #9a948a;
+  --rule: #2c2925; --line: #3a3631;
+  --accent: #f0794a; --on-accent: #1a0f08; --accent-soft: rgba(240,121,74,.16);
+  --blue: #8fb0ff; --green: #6fcf97; --tree: #b3ada3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font-family: var(--font-serif); font-size: 17px; line-height: 1.6; }
+main { max-width: 820px; margin: 0 auto; padding: 40px 16px 80px; }
+h1, h2 { font-family: var(--font-sans); color: var(--ink); font-weight: 600; line-height: 1.25; }
+h1 { font-size: 30px; margin: 6px 0 12px; }
+h2 { font-size: 21px; margin: 48px 0 8px; }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.label::before { content: ""; width: 8px; height: 8px; background: var(--accent); }
+p { margin: 10px 0; }
+a { color: var(--accent); }
+code { font-family: var(--font-mono); font-size: 14px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; margin: 18px 0; }
+.note { background: var(--note-bg); border-radius: 10px; padding: 12px 16px; margin: 16px 0 0; color: var(--text-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-family: var(--font-sans); font-size: 14px; color: var(--text-2); margin-bottom: 12px; }
+.controls label { display: flex; align-items: center; gap: 8px; }
+input[type=range] { accent-color: var(--accent); width: 120px; }
+input[type=checkbox] { accent-color: var(--accent); }
+select, button { font-family: var(--font-sans); font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+.stat { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+.stat .n { font-family: var(--font-mono); font-size: 22px; color: var(--ink); }
+.stat .k { font-family: var(--font-sans); font-size: 12.5px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-sans); font-size: 13.5px; color: var(--text-2); margin-top: 10px; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.facts { font-family: var(--font-mono); font-size: 13px; color: var(--text-2); line-height: 1.8; }
+.facts b { color: var(--ink); font-weight: 500; }
+.verdict { font-family: var(--font-sans); font-weight: 600; font-size: 15px; margin-top: 8px; }
+.ok { color: var(--green); } .bad { color: var(--accent); }
+svg text { font-family: var(--font-mono); }
+canvas { display: block; max-width: 100%; cursor: crosshair; }
+details { border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); margin: 10px 0; }
+summary { cursor: pointer; padding: 10px 16px; font-family: var(--font-sans); font-weight: 500; color: var(--ink); }
+summary span { font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+details > div { padding: 0 16px 12px; color: var(--text-2); }
+#info { min-height: 3.2em; }
+@media (max-width: 600px) {
+  .two { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  h1 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="label">Advent of Code 2026 · day 3 part 2</div>
+<h1>Rotated squares: hints</h1>
+<p>New to the pair-of-trees version? Read <a href="explainer.html">the explainer</a>. This page shows what your <code>find_rotated_square</code> walk draws. It copies the walk from <code>day3.py</code> as of Dec 4: step <code>(dr, dc)</code>, turn to <code>(dc, -dr)</code>, then step back with <code>(-dr, -dc)</code>. If you change the Python, this copy won't follow.</p>
+
+<h2>1. What does your walk draw?</h2>
+<p>These are the four corners your walk visits for one choice of <code>(dr, dc)</code>, with the same turn rule as your code. With the new turn, every choice should give four equal sides and four 90° corners.</p>
+<div class="panel">
+  <div class="controls">
+    <label>dr <input id="dr" type="range" min="1" max="4" value="1"><span id="drv" class="mono">1</span></label>
+    <label>dc <input id="dc" type="range" min="1" max="4" value="2"><span id="dcv" class="mono">2</span></label>
+  </div>
+  <div class="two">
+    <svg id="walkA" viewBox="0 0 300 300" width="100%"></svg>
+    <div><div id="factsA" class="facts"></div><div id="verdictA" class="verdict"></div></div>
+  </div>
+</div>
+
+<h2>2. Find the turn yourself</h2>
+<p>Fix a first step <code>(dr, dc)</code>. Then pick the second step by hand and see whether the shape it makes is a square. (The page completes the shape as P0, P1, P2 and P0 + step 2.) When you get a square, change the first step and find the second step again. Do you see a pattern you could write as a formula?</p>
+<div class="panel">
+  <div class="controls">
+    <label>first step dr <input id="fr" type="range" min="1" max="3" value="1"><span id="frv" class="mono">1</span></label>
+    <label>dc <input id="fc" type="range" min="0" max="3" value="2"><span id="fcv" class="mono">2</span></label>
+  </div>
+  <div class="controls">
+    <label>second step dr <input id="sr" type="range" min="-3" max="3" value="1"><span id="srv" class="mono">1</span></label>
+    <label>dc <input id="sc" type="range" min="-3" max="3" value="-2"><span id="scv" class="mono">-2</span></label>
+  </div>
+  <div class="two">
+    <svg id="walkB" viewBox="0 0 300 300" width="100%"></svg>
+    <div><div id="factsB" class="facts"></div><div id="verdictB" class="verdict"></div><div id="found" class="facts" style="margin-top:12px"></div></div>
+  </div>
+</div>
+
+<h2>3. Your walk on a real grid</h2>
+<p>This runs both of your loops, with your loop ranges, on a grid and draws every shape they count. Your part 1 loop finds the axis-aligned squares (blue) and your walk finds the tilted ones (green). Anything orange would be a shape that isn't a square. For each example, your total should match the number the puzzle gives.</p>
+<div class="panel">
+  <div class="controls">
+    <label>Grid <select id="which"></select></label>
+    <label>or load your input <input type="file" id="file" accept=".in,.txt"></label>
+    <label><input type="checkbox" id="showAxis" checked> axis-aligned</label>
+    <label><input type="checkbox" id="showWalk" checked> from your walk</label>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="sAxis">0</div><div class="k">axis-aligned (part 1 loop)</div></div>
+    <div class="stat"><div class="n" id="sAll">0</div><div class="k">tilted (your walk)</div></div>
+    <div class="stat"><div class="n" id="sTotal">0</div><div class="k">your part 2 total</div></div>
+    <div class="stat"><div class="n" id="sWant">?</div><div class="k">puzzle says</div></div>
+  </div>
+  <div class="controls">
+    <button id="prev">Prev</button>
+    <input id="pick" type="range" min="0" max="0" value="0" style="flex:1;min-width:140px">
+    <button id="next">Next</button>
+    <button id="clear">Clear tree filter</button>
+  </div>
+  <div id="info" class="mono"></div>
+  <canvas id="map"></canvas>
+  <div class="legend">
+    <span><span class="sw" style="border-color:var(--blue)"></span>axis-aligned square</span>
+    <span><span class="sw" style="border-color:var(--green)"></span>tilted square</span>
+    <span><span class="sw" style="border-color:var(--accent)"></span>not a square</span>
+    <span>Click a tree to see only the shapes that use it.</span>
+  </div>
+</div>
+
+<h2>Hints</h2>
+<details><summary><span>Hint 1</span>Why only some shapes are squares</summary><div>
+<p>In section 1, the angles come out at 90° only when <code>dr == dc</code>. Your turn rule makes a square only in that case. The bug is in the turn, not in how many angles you try.</p></div></details>
+<details><summary><span>Hint 2</span>Turning a step by 90°</summary><div>
+<p>Use section 2 with first step <code>(1, 2)</code>, or draw it on graph paper. To turn the step by 90°, flipping one sign isn't enough. Compare the two numbers in the first step with the two numbers in the second step that works. Where did each number go?</p></div></details>
+<details><summary><span>Hint 3</span>Two corners are enough</summary><div>
+<p>Once you know one edge of a square (two neighbouring corners), the other two corners are fixed, up to which side of the edge the square sits on. So you don't need to walk all the way around. You need two corners, plus two lookups.</p></div></details>
+<details><summary><span>Hint 4</span>Don't count a square more than once</summary><div>
+<p>Suppose you try every tree as a starting corner and every first step. How many times will you find the same square? Count how many corners it has, and how many directions you could go around it from each one. You can divide at the end, or you can accept only some first steps so that each square gets found once. If you do the second, look at the directions of a square's four edges. Which quadrants do they point into?</p></div></details>
+<details><summary><span>Hint 5</span>Speed</summary><div>
+<p>Your current loop takes about 7 seconds. Compare the number of cells in your input with the number of trees. Which one should the outer loops go over? Something like a <code>set</code> of tree positions makes each corner check cheap.</p></div></details>
+<details><summary><span>Hint 6</span>Check yourself</summary><div>
+<p>Your answer for the full 7×7 grid should be 196, and 6 for both 7×7 examples. Pick the examples in section 3 to compare your walk's counts with those numbers. Also, the first row of <code>sample4.in</code> is <code>.#....</code>, while the puzzle has <code>..#....</code>.</p></div></details>
+</main>
+
+<script>
+const EXAMPLES = {
+  "Example: 5×5 corners (1)": "#...#\n.....\n.....\n.....\n#...#",
+  "Example: tilted (1)": ".#...\n....#\n.....\n#....\n...#.",
+  "Example: diamond (1)": "..#..\n.....\n#...#\n.....\n..#..",
+  "Example: 7×7 lattice (6)": "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#",
+  "Example: tilted 7×7 (6)": "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..",
+  "Example: 5×5 mixed (5)": "#.###\n.##.#\n##.##\n.#.#.\n.##.#",
+  "Example: full 7×7 (196)": "#######\n#######\n#######\n#######\n#######\n#######\n#######",
+};
+const WANT = t => { const m = t.match(/\((\d+)\)$/); return m ? m[1] : "?"; };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+
+/* ---------- shape geometry ---------- */
+const len2 = ([a, b]) => a*a + b*b;
+const sub = (p, q) => [p[0]-q[0], p[1]-q[1]];
+function angleAt(prev, p, next) {
+  const u = sub(prev, p), v = sub(next, p);
+  const cos = (u[0]*v[0] + u[1]*v[1]) / Math.sqrt(len2(u) * len2(v));
+  return Math.round(Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI);
+}
+function isSquare(pts) {
+  const s = pts.map((p, i) => len2(sub(pts[(i+1)%4], p)));
+  const d1 = len2(sub(pts[2], pts[0])), d2 = len2(sub(pts[3], pts[1]));
+  return s[0] > 0 && s.every(x => x === s[0]) && d1 === d2;
+}
+const fmtLen = l => Number.isInteger(Math.sqrt(l)) ? String(Math.sqrt(l)) : `√${l}`;
+
+/* ---------- small grid drawing ---------- */
+function drawShape(svg, pts, color, N, origin) {
+  const C = 300 / N; let s = "";
+  for (let i = 0; i <= N; i++) {
+    s += `<line x1="${i*C}" y1="0" x2="${i*C}" y2="300" stroke="var(--rule)"/>`;
+    s += `<line x1="0" y1="${i*C}" x2="300" y2="${i*C}" stroke="var(--rule)"/>`;
+  }
+  const xy = p => [(p[1]+origin[1]+.5)*C, (p[0]+origin[0]+.5)*C];
+  s += `<polygon points="${pts.map(p => xy(p).join(",")).join(" ")}" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-width="2.5"/>`;
+  pts.forEach((p, i) => {
+    const [x, y] = xy(p);
+    s += `<circle cx="${x}" cy="${y}" r="6" fill="var(--tree)"/>`;
+    if (i === 0) s += `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    s += `<text x="${x+10}" y="${y-8}" font-size="12" fill="var(--text-2)">P${i}</text>`;
+  });
+  svg.innerHTML = s;
+}
+function describe(pts) {
+  const sides = pts.map((p, i) => fmtLen(len2(sub(pts[(i+1)%4], p))));
+  const angles = pts.map((p, i) => angleAt(pts[(i+3)%4], p, pts[(i+1)%4]));
+  return `<b>corners</b> ${pts.map(p => `(${p})`).join(" ")}<br>` +
+         `<b>sides</b> ${sides.join(", ")}<br>` +
+         `<b>angles</b> ${angles.map(a => a + "°").join(", ")}`;
+}
+function verdict(el, pts) {
+  const ok = isSquare(pts);
+  el.className = "verdict " + (ok ? "ok" : "bad");
+  el.textContent = ok ? "Square" : "Not a square";
+  return ok;
+}
+
+/* section 1: the user's walk, exactly as in day3.py */
+function yourWalk(r, c, dr, dc) {
+  const p1 = [r + dr, c + dc];
+  [dr, dc] = [dc, -dr];
+  const p2 = [p1[0] + dr, p1[1] + dc];
+  [dr, dc] = [-Math.abs(dc), -Math.abs(dr)];
+  const p3 = [p2[0] + dr, p2[1] + dc];
+  return [[r, c], p1, p2, p3];
+}
+function updateA() {
+  const dr = +$("dr").value, dc = +$("dc").value;
+  $("drv").textContent = dr; $("dcv").textContent = dc;
+  const pts = yourWalk(0, 0, dr, dc);
+  drawShape($("walkA"), pts, "var(--accent)", 9, [0, 4]);
+  $("factsA").innerHTML = describe(pts);
+  verdict($("verdictA"), pts);
+}
+["dr", "dc"].forEach(id => $(id).addEventListener("input", updateA));
+updateA();
+
+/* section 2: user picks the turn */
+const solved = new Map();
+function updateB() {
+  const v = [+$("fr").value, +$("fc").value], w = [+$("sr").value, +$("sc").value];
+  ["fr", "fc", "sr", "sc"].forEach(id => $(id + "v").textContent = $(id).value);
+  const pts = [[0, 0], v, [v[0]+w[0], v[1]+w[1]], w];
+  drawShape($("walkB"), pts, "var(--blue)", 10, [3, 4]);
+  $("factsB").innerHTML = `<b>step 1</b> (${v}) &nbsp; <b>step 2</b> (${w})<br>` + describe(pts);
+  if (verdict($("verdictB"), pts)) solved.set(`(${v})`, `(${w})`);
+  $("found").innerHTML = solved.size
+    ? "<b>squares you found</b><br>" + [...solved].map(([a, b]) => `step 1 ${a} → step 2 ${b}`).join("<br>")
+    : "";
+}
+["fr", "fc", "sr", "sc"].forEach(id => $(id).addEventListener("input", updateB));
+updateB();
+
+/* ---------- section 3: user's walk on a grid ---------- */
+function parse(text) {
+  const rows = text.trim().split(/\s+/);
+  const list = [];
+  rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "#") list.push([r, c]); }));
+  return { rows, H: rows.length, W: Math.max(...rows.map(r => r.length)), list };
+}
+function walkShapes(g) {
+  // mirrors day3.py: for dr in range(1, H-1), for dc in range(1, W-1)
+  const tree = (r, c) => r >= 0 && r < g.H && c >= 0 && c < g.rows[r].length && g.rows[r][c] === "#";
+  const out = [];
+  for (const [r, c] of g.list)
+    for (let dr = 1; dr < g.H - 1; dr++)
+      for (let dc = 1; dc < g.W - 1; dc++) {
+        const pts = yourWalk(r, c, dr, dc);
+        if (pts.slice(1).every(([a, b]) => tree(a, b))) out.push({ pts, ok: isSquare(pts), v: [dr, dc], axis: false });
+      }
+  // mirrors the part 1 loop: side_length in range(1, min(H - r, W - c))
+  for (const [r, c] of g.list)
+    for (let s = 1; s < Math.min(g.H - r, g.rows[r].length - c); s++) {
+      const pts = [[r, c], [r, c + s], [r + s, c + s], [r + s, c]];
+      if (pts.slice(1).every(([a, b]) => tree(a, b))) out.push({ pts, ok: true, v: [0, s], axis: true });
+    }
+  return out;
+}
+
+const canvas = $("map"), ctx = canvas.getContext("2d");
+let G, SH, shown = [], cur = 0, focus = null, cell = 4;
+Object.keys(EXAMPLES).forEach(k => $("which").add(new Option(k, k)));
+
+function load() {
+  G = parse(EXAMPLES[$("which").value]);
+  SH = walkShapes(G);
+  focus = null; cur = 0;
+  const walk = SH.filter(s => !s.axis), bad = walk.filter(s => !s.ok).length;
+  $("sAxis").textContent = SH.length - walk.length;
+  $("sAll").textContent = walk.length + (bad ? ` (${bad} not squares)` : "");
+  $("sTotal").textContent = SH.length;
+  $("sWant").textContent = WANT($("which").value);
+  refilter();
+}
+function refilter() {
+  shown = SH.filter(s => (s.axis ? $("showAxis").checked : $("showWalk").checked) &&
+    (!focus || s.pts.some(([r, c]) => r === focus[0] && c === focus[1])));
+  $("pick").max = Math.max(0, shown.length - 1);
+  cur = Math.min(cur, Math.max(0, shown.length - 1));
+  $("pick").value = cur;
+  draw();
+}
+function draw() {
+  const wrap = canvas.parentElement.clientWidth - 36;
+  cell = Math.max(2, Math.min(44, Math.floor(Math.min(wrap, 720) / Math.max(G.W, G.H))));
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = G.W*cell + "px"; canvas.style.height = G.H*cell + "px";
+  canvas.width = G.W*cell*dpr; canvas.height = G.H*cell*dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = css("--code-bg"); ctx.fillRect(0, 0, G.W*cell, G.H*cell);
+  const X = c => (c+.5)*cell, Y = r => (r+.5)*cell;
+  if (cell >= 10) {
+    ctx.strokeStyle = css("--rule"); ctx.lineWidth = 1;
+    for (let i = 0; i <= G.W; i++) { ctx.beginPath(); ctx.moveTo(i*cell, 0); ctx.lineTo(i*cell, G.H*cell); ctx.stroke(); }
+    for (let i = 0; i <= G.H; i++) { ctx.beginPath(); ctx.moveTo(0, i*cell); ctx.lineTo(G.W*cell, i*cell); ctx.stroke(); }
+  }
+  const path = pts => { ctx.beginPath(); pts.forEach(([r, c], i) => i ? ctx.lineTo(X(c), Y(r)) : ctx.moveTo(X(c), Y(r))); ctx.closePath(); };
+  const color = s => css(s.axis ? "--blue" : s.ok ? "--green" : "--accent");
+  ctx.lineWidth = 1; ctx.globalAlpha = cell < 6 ? .2 : .4;
+  shown.forEach(s => { ctx.strokeStyle = color(s); path(s.pts); ctx.stroke(); });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = css("--tree");
+  const rad = Math.max(1, cell*.28);
+  G.list.forEach(([r, c]) => { ctx.beginPath(); ctx.arc(X(c), Y(r), rad, 0, 7); ctx.fill(); });
+  if (focus) {
+    ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(X(focus[1]), Y(focus[0]), rad + Math.max(3, cell*.3), 0, 7); ctx.stroke();
+  }
+  if (!shown.length) { $("info").textContent = "No shapes to show here."; return; }
+  const s = shown[cur];
+  ctx.globalAlpha = .15; ctx.fillStyle = color(s); path(s.pts); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = color(s); ctx.lineWidth = Math.max(2, cell*.22); path(s.pts); ctx.stroke();
+  const angles = s.pts.map((p, i) => angleAt(s.pts[(i+3)%4], p, s.pts[(i+1)%4]));
+  $("info").innerHTML = `Shape ${cur+1} of ${shown.length}${focus ? ` through tree (${focus})` : ""}: ` +
+    (s.axis ? `axis-aligned, side ${s.v[1]} (part 1 loop).<br>` :
+      `dr = ${s.v[0]}, dc = ${s.v[1]}, ${s.ok ? "a square" : "not a square"} (your walk).<br>`) +
+    `Corners ${s.pts.map(p => `(${p})`).join(" ")}, angles ${angles.map(a => a + "°").join(" ")}.`;
+}
+canvas.addEventListener("click", e => {
+  const rect = canvas.getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / cell), r = Math.floor((e.clientY - rect.top) / cell);
+  let best = null, bd = 9;
+  G.list.forEach(([tr, tc]) => { const d = (tr-r)**2 + (tc-c)**2; if (d < bd) { bd = d; best = [tr, tc]; } });
+  if (best) { focus = best; cur = 0; refilter(); }
+});
+$("pick").addEventListener("input", e => { cur = +e.target.value; draw(); });
+$("prev").onclick = () => { if (shown.length) { cur = (cur - 1 + shown.length) % shown.length; refilter(); } };
+$("next").onclick = () => { if (shown.length) { cur = (cur + 1) % shown.length; refilter(); } };
+$("clear").onclick = () => { focus = null; refilter(); };
+["showAxis", "showWalk"].forEach(id => $(id).addEventListener("change", () => { cur = 0; refilter(); }));
+$("which").addEventListener("change", load);
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const name = `Your input: ${f.name}`;
+  if (!(name in EXAMPLES)) $("which").add(new Option(name, name));
+  EXAMPLES[name] = await f.text();
+  $("which").value = name; load();
+});
+window.addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+load();
+</script>
+</body>
+</html>

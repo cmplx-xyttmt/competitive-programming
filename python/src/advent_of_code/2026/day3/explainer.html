@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squares from pairs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #fbfaf7; --panel: #ffffff; --code-bg: #f3f1ec; --note-bg: #f3efe6;
+  --ink: #1b1b1b; --text: #262626; --text-2: #4a4a4a; --muted: #6b6b6b;
+  --rule: #e6e2d9; --line: #d9d5cc;
+  --accent: #c2410c; --accent-soft: rgba(194,65,12,.12);
+  --blue: #1d4ed8; --blue-soft: rgba(29,78,216,.10);
+  --green: #15803d; --green-soft: rgba(21,128,61,.12);
+  --tree: #4a4a4a; --empty: #d9d5cc;
+  --font-sans: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #181715; --panel: #1e1c1a; --code-bg: #211f1c; --note-bg: #23201c;
+    --ink: #ece8e1; --text: #ddd8cf; --text-2: #b3ada3; --muted: #9a948a;
+    --rule: #2c2925; --line: #3a3631;
+    --accent: #f0794a; --accent-soft: rgba(240,121,74,.16);
+    --blue: #8fb0ff; --blue-soft: rgba(143,176,255,.12);
+    --green: #6fcf97; --green-soft: rgba(111,207,151,.14);
+    --tree: #ddd8cf; --empty: #3a3631;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #181715; --panel: #1e1c1a; --code-bg: #211f1c; --note-bg: #23201c;
+  --ink: #ece8e1; --text: #ddd8cf; --text-2: #b3ada3; --muted: #9a948a;
+  --rule: #2c2925; --line: #3a3631;
+  --accent: #f0794a; --accent-soft: rgba(240,121,74,.16);
+  --blue: #8fb0ff; --blue-soft: rgba(143,176,255,.12);
+  --green: #6fcf97; --green-soft: rgba(111,207,151,.14);
+  --tree: #ddd8cf; --empty: #3a3631;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font-family: var(--font-serif); font-size: 17px; line-height: 1.65; }
+main { max-width: 780px; margin: 0 auto; padding: 40px 16px 80px; }
+h1, h2 { font-family: var(--font-sans); color: var(--ink); font-weight: 600; line-height: 1.25; }
+h1 { font-size: 30px; margin: 6px 0 12px; }
+h2 { font-size: 21px; margin: 52px 0 8px; }
+a { color: var(--accent); }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.label::before { content: ""; width: 8px; height: 8px; background: var(--accent); }
+p { margin: 10px 0; }
+code { font-family: var(--font-mono); font-size: 14px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre { font-family: var(--font-mono); font-size: 13.5px; background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; line-height: 1.55; margin: 14px 0; }
+pre .hl { background: var(--accent-soft); display: inline-block; width: 100%; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; margin: 18px 0; }
+.note { background: var(--note-bg); border-radius: 10px; padding: 12px 16px; margin: 16px 0; color: var(--text-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-family: var(--font-sans); font-size: 14px; color: var(--text-2); margin-bottom: 12px; }
+.controls label { display: flex; align-items: center; gap: 8px; }
+input[type=range] { accent-color: var(--accent); width: 110px; }
+button { font-family: var(--font-sans); font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.facts { font-family: var(--font-mono); font-size: 13px; color: var(--text-2); line-height: 1.8; }
+.facts b { color: var(--ink); font-weight: 500; }
+.status { font-family: var(--font-sans); font-weight: 600; font-size: 15px; margin: 8px 0 4px; }
+.ok { color: var(--green); } .bad { color: var(--accent); } .skip { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--font-sans); font-size: 13px; color: var(--text-2); margin-top: 10px; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--font-mono); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 12px 0; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-sans); font-weight: 500; color: var(--ink); font-size: 14px; }
+td.n { font-family: var(--font-mono); font-size: 14px; }
+.lines { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0; }
+.lines code { white-space: pre; align-self: start; }
+.lines div { color: var(--text-2); font-size: 15.5px; }
+@media (max-width: 640px) {
+  .two { grid-template-columns: 1fr; }
+  .lines { grid-template-columns: 1fr; }
+  .lines code { white-space: pre-wrap; }
+  h1 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="label">Advent of Code 2026 · day 3 · explainer</div>
+<h1>Counting squares from pairs of trees</h1>
+<p>This page walks through <code>day3_clean.py</code> one idea at a time. Here's the whole counting loop, so you can refer back to it:</p>
+<pre>for (r, c) in trees:
+    for (r2, c2) in trees:
+        dr, dc = r2 - r, c2 - c
+        if dr &lt;= 0 or dc &lt; 0:
+            continue
+        if not rotated and dc != 0:
+            continue
+        if (r + dc, c - dr) in trees and (r2 + dc, c2 - dr) in trees:
+            count += 1</pre>
+<p>It's built on four ideas. Steps are always written as <code>(dr, dc)</code>, meaning "dr rows down, dc columns right", the same way your code writes them.</p>
+
+<h2>1. Two neighbouring corners decide the square</h2>
+<p>Your walk starts at one tree and tries every step <code>(dr, dc)</code>. Most of those steps land on ground and get thrown away. The clean version starts from two trees instead and asks: if these two are neighbouring corners of a square, where are the other two corners?</p>
+<p>Call the two trees <b>p</b> and <b>q</b>, and the step from p to q <code>v = (dr, dc)</code>. The side leaving p and the side leaving q are opposite sides of the square. So they're the same step, which is <code>v</code> turned by 90°. Call that turned step <code>w</code>. The other two corners are <code>p + w</code> and <code>q + w</code>.</p>
+<p>Try it on the tilted example from the puzzle. Click a tree for p, then another for q.</p>
+<div class="panel">
+  <div class="two">
+    <svg id="pairSvg" viewBox="0 0 280 280"></svg>
+    <div>
+      <div id="pairFacts" class="facts">Click a tree to choose p.</div>
+      <div id="pairStatus" class="status"></div>
+      <div id="pairWhy" class="facts"></div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="border-color:var(--ink)"></span>v, from p to q</span>
+    <span><span class="sw" style="border-color:var(--blue)"></span>w, the turned step</span>
+    <span>green ring: a tree is there · orange ring: no tree</span>
+  </div>
+</div>
+<p>Each check is two set lookups. You don't walk three steps, and you don't need a fourth check to close the loop.</p>
+
+<h2>2. Turning a step by 90°</h2>
+<p>Here's the rule: <code>(dr, dc)</code> turned by 90° is <code>(dc, -dr)</code>. Move the sliders and look at what happens to each part of the step.</p>
+<div class="panel">
+  <div class="controls">
+    <label>dr <input id="tr" type="range" min="-3" max="3" value="1"><span id="trv" class="facts">1</span></label>
+    <label>dc <input id="tc" type="range" min="-3" max="3" value="2"><span id="tcv" class="facts">2</span></label>
+  </div>
+  <div class="two">
+    <svg id="turnSvg" viewBox="0 0 280 280"></svg>
+    <div id="turnFacts" class="facts"></div>
+  </div>
+</div>
+<p>Turning the picture a quarter turn moves "down" to "left" and "right" to "down". So the old <code>dr</code> rows down become <code>dr</code> columns left, which is <code>-dr</code> in the column slot. The old <code>dc</code> columns right become <code>dc</code> rows down, in the row slot. That's why the numbers swap and one of them changes sign. Your first walk flipped a sign but didn't swap, which reflects the step instead of turning it.</p>
+<p>As a check, the two arrows are at 90° when <code>dr·dc + dc·(-dr) = 0</code>, and that sum is always 0. They're the same length because the same two numbers are squared and added.</p>
+<p>There's a second square on the other side of the edge, using <code>-w</code>. The code never looks at it from this pair, and that's fine. Section 3 explains why it still gets counted, from a different pair.</p>
+
+<h2>3. Counting each square once</h2>
+<p>Each square has four corners, so the double loop meets each square as many different ordered pairs. Without a filter you'd count it several times. The filter <code>dr &gt; 0 and dc &gt;= 0</code> keeps exactly one pair per square. Here's why.</p>
+<p>Go around a square and write down the four edges as steps: <code>v</code>, then <code>w</code> (v turned once), then <code>-v</code> (turned twice), then <code>-w</code> (turned three times). Each quarter turn moves a step into the next quadrant. So the four edges point into four different quadrants, and exactly one lands in the shaded one.</p>
+<div class="panel">
+  <div class="controls">
+    <label>edge dr <input id="qr" type="range" min="-3" max="3" value="-1"><span id="qrv" class="facts">-1</span></label>
+    <label>dc <input id="qc" type="range" min="-3" max="3" value="2"><span id="qcv" class="facts">2</span></label>
+  </div>
+  <div class="two">
+    <svg id="sqSvg" viewBox="0 0 280 280"></svg>
+    <svg id="quadSvg" viewBox="0 0 280 280"></svg>
+  </div>
+  <div id="quadFacts" class="facts" style="margin-top:10px"></div>
+</div>
+<p>The quadrant's edges matter for the axis-aligned squares. A step straight down, <code>(dr, 0)</code>, is inside it (<code>dc &gt;= 0</code>). A step straight right, <code>(0, dc)</code>, is outside it (<code>dr &gt; 0</code> fails). An axis-aligned square has one edge pointing down, one up, one left and one right, so exactly one of its edges gets in. Going back to section 1: when the filter skips a pair, the same square is counted from its one edge that passes.</p>
+<p>That's also what happens to the square on the other side of the edge from section 2. For that square, the edge from p to q points the wrong way around it, so it gets counted from one of its other edges.</p>
+
+<h2>4. Part 1 comes for free</h2>
+<p>A square is axis-aligned when its counted edge points straight down, which means <code>dc == 0</code>. So part 1 is the same loop with one extra filter:</p>
+<pre>if not rotated and dc != 0:
+    continue</pre>
+<p>Your version had a separate loop over <code>side_length</code> for part 1. Your walk also started <code>dc</code> at 1, which is the same filter as section 3 but with <code>dc == 0</code> left out for the part 1 loop to handle. So your counting logic was right. It was just spread over two loops.</p>
+
+<h2>5. Why it's faster</h2>
+<p>The outer loops go over trees instead of grid positions and steps. Your input has 141 × 141 = 19,881 cells but only 1,382 trees.</p>
+<table>
+  <tr><th>version</th><th>what the loops try</th><th>number of tries</th><th>time</th></tr>
+  <tr><td>your walk</td><td>every tree × every <code>(dr, dc)</code> from 1 to 139</td><td class="n">≈ 26.7 million</td><td class="n">3.0 s</td></tr>
+  <tr><td>pairs</td><td>every tree × every tree</td><td class="n">≈ 1.9 million</td><td class="n">0.17 s</td></tr>
+</table>
+<p>Most of the pairs fail the quadrant filter or the first lookup, so each try is cheap. The set also means you never write a bounds check. A position like <code>(-2, 5)</code> just isn't in the set, where a list index of -2 would quietly wrap around to the other end of the grid.</p>
+
+<h2>6. The file, line by line</h2>
+<div class="lines">
+  <code>trees = {(r, c) for r, row in enumerate(text.split())
+                for c, ch in enumerate(row) if ch == '#'}</code>
+  <div>Every tree as a <code>(row, col)</code> tuple in a set. <code>text.split()</code> splits on newlines and drops the empty last line, so you don't need the <code>read_line</code> loop.</div>
+  <code>for (r, c) in trees:
+    for (r2, c2) in trees:</code>
+  <div>Every ordered pair: p = (r, c), q = (r2, c2). This includes p == q, but then <code>dr = 0</code> and the filter skips it.</div>
+  <code>dr, dc = r2 - r, c2 - c</code>
+  <div>The step v from p to q.</div>
+  <code>if dr &lt;= 0 or dc &lt; 0:
+    continue</code>
+  <div>Section 3. Keep only the one edge per square that points into the shaded quadrant.</div>
+  <code>if not rotated and dc != 0:
+    continue</code>
+  <div>Section 4. For part 1, keep only edges that point straight down.</div>
+  <code>if (r + dc, c - dr) in trees and
+   (r2 + dc, c2 - dr) in trees:</code>
+  <div>Sections 1 and 2. Turn v into w = (dc, -dr) and add it to both p and q. If both of those are trees, it's a square.</div>
+  <code>count += 1</code>
+  <div>Each square reaches this line exactly once.</div>
+</div>
+<p>Want to see every square on your input? <a href="visualize.html">The visualize page</a> draws them all.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- shared drawing helpers ---------- */
+function grid(n, cell) {
+  let s = "";
+  for (let i = 0; i <= n; i++) {
+    s += `<line x1="${i*cell}" y1="0" x2="${i*cell}" y2="${n*cell}" stroke="var(--rule)"/>`;
+    s += `<line x1="0" y1="${i*cell}" x2="${n*cell}" y2="${i*cell}" stroke="var(--rule)"/>`;
+  }
+  return s;
+}
+let arrowId = 0;
+function arrow(x1, y1, x2, y2, color, width = 2.5, dash = "") {
+  const ang = Math.atan2(y2 - y1, x2 - x1), h = 10;
+  const bx = x2 - 6 * Math.cos(ang), by = y2 - 6 * Math.sin(ang);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ""}/>` +
+    `<polygon points="${x2},${y2} ${x2 - h*Math.cos(ang - .4)},${y2 - h*Math.sin(ang - .4)} ${x2 - h*Math.cos(ang + .4)},${y2 - h*Math.sin(ang + .4)}" fill="${color}"/>`;
+}
+const turn = ([dr, dc]) => [dc, -dr];
+const fmt = v => `(${v[0]}, ${v[1]})`;
+const counted = v => v[0] > 0 && v[1] >= 0;
+
+/* ---------- section 1: pairs ---------- */
+const EX = ["..#....", "....#..", ".#....#", "...#...", "#....#.", "..#....", "....#.."];
+const N1 = 7, C1 = 40;
+const TREES = [];
+EX.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "#") TREES.push([r, c]); }));
+const NAME = {}; TREES.forEach(([r, c], i) => NAME[r + "," + c] = "ABCDEFGHI"[i]);
+const isTree = (r, c) => (r + "," + c) in NAME;
+const nm = p => NAME[p[0] + "," + p[1]] || `(${p[0]},${p[1]})`;
+let P = null, Q = null;
+
+function drawPairs() {
+  const X = c => (c + .5) * C1, Y = r => (r + .5) * C1;
+  let s = grid(N1, C1);
+  for (let r = 0; r < N1; r++) for (let c = 0; c < N1; c++)
+    if (!isTree(r, c)) s += `<circle cx="${X(c)}" cy="${Y(r)}" r="2" fill="var(--empty)"/>`;
+  let extra = "";
+  if (P && Q) {
+    const v = [Q[0] - P[0], Q[1] - P[1]], w = turn(v);
+    const a = [P[0] + w[0], P[1] + w[1]], b = [Q[0] + w[0], Q[1] + w[1]];
+    const okA = isTree(...a), okB = isTree(...b);
+    if (okA && okB) {
+      s += `<polygon points="${[P, Q, b, a].map(p => X(p[1]) + "," + Y(p[0])).join(" ")}" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>`;
+    }
+    s += arrow(X(P[1]), Y(P[0]), X(Q[1]), Y(Q[0]), "var(--ink)");
+    s += arrow(X(P[1]), Y(P[0]), X(a[1]), Y(a[0]), "var(--blue)", 2, "5 4");
+    s += arrow(X(Q[1]), Y(Q[0]), X(b[1]), Y(b[0]), "var(--blue)", 2, "5 4");
+    [[a, okA], [b, okB]].forEach(([p, ok]) => {
+      extra += `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="13" fill="none" stroke="var(${ok ? "--green" : "--accent"})" stroke-width="2.5"/>`;
+    });
+    const inside = p => p[0] >= 0 && p[0] < N1 && p[1] >= 0 && p[1] < N1;
+    $("pairFacts").innerHTML =
+      `<b>p</b> = ${nm(P)} (${P}) &nbsp; <b>q</b> = ${nm(Q)} (${Q})<br>` +
+      `<b>v</b> = q − p = ${fmt(v)}<br>` +
+      `<b>w</b> = turn(v) = ${fmt(w)}<br>` +
+      `<b>p + w</b> = (${a}) ${inside(a) ? (okA ? `tree ${nm(a)}` : "no tree") : "off the grid"}<br>` +
+      `<b>q + w</b> = (${b}) ${inside(b) ? (okB ? `tree ${nm(b)}` : "no tree") : "off the grid"}`;
+    const st = $("pairStatus"), why = $("pairWhy");
+    if (!counted(v)) {
+      st.className = "status skip";
+      st.textContent = "Skipped by the filter";
+      why.innerHTML = `v = ${fmt(v)} fails <code>dr &gt; 0 and dc &gt;= 0</code>, so the code never does the lookups for this pair.` +
+        (okA && okB ? ` This is a square, though. ${canonicalNote([P, Q, b, a])}` : "");
+    } else if (okA && okB) {
+      st.className = "status ok"; st.textContent = "Counted: a square";
+      why.innerHTML = `${nm(P)} ${nm(Q)} ${nm(b)} ${nm(a)} is a square, and this pair is the one that counts it.`;
+    } else {
+      st.className = "status bad"; st.textContent = "Checked, not a square";
+      why.innerHTML = "The step passes the filter, but at least one of the two lookups finds no tree.";
+    }
+  } else {
+    $("pairFacts").textContent = P ? `p = ${nm(P)} (${P}). Now click a tree for q.` : "Click a tree to choose p.";
+    $("pairStatus").textContent = ""; $("pairWhy").textContent = "";
+  }
+  TREES.forEach(([r, c]) => {
+    const sel = (P && P[0] === r && P[1] === c) || (Q && Q[0] === r && Q[1] === c);
+    s += `<circle cx="${X(c)}" cy="${Y(r)}" r="9" fill="var(--tree)" data-r="${r}" data-c="${c}" style="cursor:pointer"/>`;
+    s += `<text x="${X(c)}" y="${Y(r) + 4}" font-size="11" text-anchor="middle" fill="var(--page)" pointer-events="none">${NAME[r + "," + c]}</text>`;
+    if (sel) s += `<circle cx="${X(c)}" cy="${Y(r)}" r="14" fill="none" stroke="var(--ink)" stroke-width="1.5" pointer-events="none"/>`;
+  });
+  $("pairSvg").innerHTML = s + extra;
+}
+function canonicalNote(corners) {
+  for (let i = 0; i < 4; i++) {
+    const a = corners[i], b = corners[(i + 1) % 4], v = [b[0] - a[0], b[1] - a[1]];
+    if (counted(v)) return `It gets counted from the pair ${nm(a)} → ${nm(b)}, step ${fmt(v)}. Try clicking those two.`;
+  }
+  return "";
+}
+$("pairSvg").addEventListener("click", e => {
+  const t = e.target.closest("[data-r]"); if (!t) return;
+  const p = [+t.dataset.r, +t.dataset.c];
+  if (!P || Q) { P = p; Q = null; }
+  else if (p[0] !== P[0] || p[1] !== P[1]) Q = p;
+  drawPairs();
+});
+P = [0, 2]; Q = [1, 4];
+drawPairs();
+
+/* ---------- section 2: turning ---------- */
+function drawTurn() {
+  const v = [+$("tr").value, +$("tc").value];
+  $("trv").textContent = v[0]; $("tcv").textContent = v[1];
+  const n = 9, C = 280 / n, O = [4, 4];
+  const X = c => (c + O[1] + .5) * C, Y = r => (r + O[0] + .5) * C;
+  let s = grid(n, C);
+  if (v[0] === 0 && v[1] === 0) {
+    $("turnSvg").innerHTML = s; $("turnFacts").innerHTML = "Pick a step that isn't (0, 0)."; return;
+  }
+  const w = turn(v);
+  // right-angle marker
+  const L = Math.hypot(...v), k = 0.35 / L;
+  const m1 = [v[0]*k, v[1]*k], m2 = [w[0]*k, w[1]*k];
+  s += `<polyline points="${X(m1[1])},${Y(m1[0])} ${X(m1[1]+m2[1])},${Y(m1[0]+m2[0])} ${X(m2[1])},${Y(m2[0])}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
+  // components of v
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(v[0])}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(v[0])}" x2="${X(v[1])}" y2="${Y(v[0])}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(w[1])}" y2="${Y(0)}" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += `<line x1="${X(w[1])}" y1="${Y(0)}" x2="${X(w[1])}" y2="${Y(w[0])}" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += arrow(X(0), Y(0), X(v[1]), Y(v[0]), "var(--ink)");
+  s += arrow(X(0), Y(0), X(w[1]), Y(w[0]), "var(--blue)");
+  s += `<circle cx="${X(0)}" cy="${Y(0)}" r="5" fill="var(--tree)"/>`;
+  s += `<text x="${X(v[1]) + 8}" y="${Y(v[0]) - 6}" font-size="13" fill="var(--ink)">v</text>`;
+  s += `<text x="${X(w[1]) + 8}" y="${Y(w[0]) - 6}" font-size="13" fill="var(--blue)">w</text>`;
+  $("turnSvg").innerHTML = s;
+  const words = (dr, dc) => {
+    const a = dr === 0 ? "" : `${Math.abs(dr)} ${dr > 0 ? "down" : "up"}`;
+    const b = dc === 0 ? "" : `${Math.abs(dc)} ${dc > 0 ? "right" : "left"}`;
+    return [a, b].filter(Boolean).join(", ");
+  };
+  $("turnFacts").innerHTML =
+    `<b>v</b> = ${fmt(v)}: ${words(...v)}<br>` +
+    `<b>w</b> = (dc, −dr) = ${fmt(w)}: ${words(...w)}<br><br>` +
+    `<b>dot product</b> ${v[0]}·${w[0]} + ${v[1]}·${w[1]} = ${v[0]*w[0] + v[1]*w[1]}<br>` +
+    `<b>lengths²</b> ${v[0]**2 + v[1]**2} and ${w[0]**2 + w[1]**2}`;
+}
+["tr", "tc"].forEach(id => $(id).addEventListener("input", drawTurn));
+drawTurn();
+
+/* ---------- section 3: four edges, one quadrant ---------- */
+function drawQuad() {
+  const v = [+$("qr").value, +$("qc").value];
+  $("qrv").textContent = v[0]; $("qcv").textContent = v[1];
+  if (v[0] === 0 && v[1] === 0) {
+    $("sqSvg").innerHTML = ""; $("quadSvg").innerHTML = ""; $("quadFacts").textContent = "Pick a step that isn't (0, 0)."; return;
+  }
+  const w = turn(v);
+  const corners = [[0, 0], v, [v[0] + w[0], v[1] + w[1]], w];
+  const edges = corners.map((p, i) => { const q = corners[(i + 1) % 4]; return [q[0] - p[0], q[1] - p[1]]; });
+  const names = ["v", "w", "−v", "−w"];
+  const pick = edges.findIndex(counted);
+  const colors = ["var(--ink)", "var(--blue)", "var(--muted)", "var(--muted)"];
+
+  // left: the square
+  const rs = corners.map(p => p[0]), cs = corners.map(p => p[1]);
+  const r0 = Math.min(...rs), c0 = Math.min(...cs);
+  const span = Math.max(Math.max(...rs) - r0, Math.max(...cs) - c0);
+  const n = span + 2, C = 280 / n;
+  const X = c => (c - c0 + 1) * C, Y = r => (r - r0 + 1) * C;
+  let s = "";
+  for (let i = 0; i <= n; i++) {
+    s += `<line x1="${(i + .5) * C - C/2}" y1="0" x2="${(i + .5) * C - C/2}" y2="280" stroke="var(--rule)"/>`;
+    s += `<line x1="0" y1="${(i + .5) * C - C/2}" x2="280" y2="${(i + .5) * C - C/2}" stroke="var(--rule)"/>`;
+  }
+  s += `<polygon points="${corners.map(p => X(p[1]) + "," + Y(p[0])).join(" ")}" fill="var(--green-soft)" stroke="none"/>`;
+  edges.forEach((e, i) => {
+    const a = corners[i], b = corners[(i + 1) % 4];
+    s += arrow(X(a[1]), Y(a[0]), X(b[1]), Y(b[0]), i === pick ? "var(--accent)" : "var(--line)", i === pick ? 3.5 : 2.5);
+    const mx = (X(a[1]) + X(b[1])) / 2, my = (Y(a[0]) + Y(b[0])) / 2;
+    s += `<text x="${mx + 6}" y="${my - 6}" font-size="12" fill="${i === pick ? "var(--accent)" : "var(--muted)"}">${names[i]}</text>`;
+  });
+  corners.forEach(p => s += `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="5" fill="var(--tree)"/>`);
+  $("sqSvg").innerHTML = s;
+
+  // right: the four edges from one origin, with the counted quadrant shaded
+  const M = 3.6, K = 140 / M, OX = 140, OY = 140;
+  const qx = dc => OX + dc * K, qy = dr => OY + dr * K;
+  let t = `<rect x="${OX}" y="${OY}" width="140" height="140" fill="var(--accent-soft)"/>`;
+  t += `<line x1="0" y1="${OY}" x2="280" y2="${OY}" stroke="var(--line)"/>`;
+  t += `<line x1="${OX}" y1="0" x2="${OX}" y2="280" stroke="var(--line)"/>`;
+  t += `<line x1="${OX}" y1="${OY}" x2="${OX}" y2="280" stroke="var(--accent)" stroke-width="3"/>`;
+  t += `<line x1="${OX}" y1="${OY}" x2="280" y2="${OY}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  t += `<text x="${OX + 8}" y="272" font-size="11" fill="var(--accent)">dr &gt; 0, dc ≥ 0</text>`;
+  t += `<text x="246" y="${OY - 6}" font-size="11" fill="var(--muted)">dc</text>`;
+  t += `<text x="${OX + 6}" y="14" font-size="11" fill="var(--muted)">−dr</text>`;
+  edges.forEach((e, i) => {
+    t += arrow(OX, OY, qx(e[1]), qy(e[0]), i === pick ? "var(--accent)" : "var(--line)", i === pick ? 3.5 : 2.5);
+    t += `<text x="${qx(e[1]) + (e[1] >= 0 ? 6 : -26)}" y="${qy(e[0]) + (e[0] >= 0 ? 14 : -6)}" font-size="12" fill="${i === pick ? "var(--accent)" : "var(--muted)"}">${names[i]}</text>`;
+  });
+  $("quadSvg").innerHTML = t;
+  $("quadFacts").innerHTML = edges.map((e, i) =>
+    `<span style="color:${i === pick ? "var(--accent)" : "inherit"}"><b>${names[i]}</b> = ${fmt(e)} ${i === pick ? "← the only one with dr &gt; 0 and dc ≥ 0, so this edge counts the square" : ""}</span>`).join("<br>");
+}
+["qr", "qc"].forEach(id => $(id).addEventListener("input", drawQuad));
+drawQuad();
+</script>
+</body>
+</html>
